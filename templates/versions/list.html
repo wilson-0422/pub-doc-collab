@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}版本历史 - {{ document.title }} - 文档协作系统{% endblock %}
+
+{% block content %}
+<div class="versions-page">
+    <div class="page-header">
+        <h1>{{ document.title }} - 版本历史</h1>
+        <div>
+            <a href="/documents/{{ document.id }}" class="btn btn-secondary">返回文档</a>
+            {% if logged_in %}
+            <form method="POST" action="/documents/{{ document.id }}/versions/save" style="display:inline">
+                <div class="form-group" style="display:inline-flex;align-items:center;gap:8px">
+                    <input type="text" name="change_summary" placeholder="版本说明" required style="width:200px">
+                    <button type="submit" class="btn btn-primary">保存当前版本</button>
+                </div>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="versions-list">
+        {% for ver in versions %}
+        <div class="version-item">
+            <div class="version-header">
+                <span class="version-number">V{{ ver.version_number }}</span>
+                <span class="version-author">{{ ver.username | default(value="未知用户") }}</span>
+                <span class="version-time">{{ ver.created_at }}</span>
+            </div>
+            <div class="version-summary">{{ ver.change_summary }}</div>
+            <a href="/versions/{{ ver.id }}" class="btn btn-sm btn-secondary">查看详情</a>
+        </div>
+        {% endfor %}
+
+        {% if versions | length == 0 %}
+        <div class="empty-state">
+            <p>暂无版本记录</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

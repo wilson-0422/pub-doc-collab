@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}评论 - {{ document.title }} - 文档协作系统{% endblock %}
+
+{% block content %}
+<div class="comments-page">
+    <div class="page-header">
+        <h1>{{ document.title }} - 评论</h1>
+        <a href="/documents/{{ document.id }}" class="btn btn-secondary">返回文档</a>
+    </div>
+
+    {% if logged_in %}
+    <form method="POST" action="/documents/{{ document.id }}/comments" class="comment-form">
+        <div class="form-group">
+            <textarea name="content" rows="3" placeholder="添加评论..." required></textarea>
+        </div>
+        <div class="form-group">
+            <label for="position">位置 (字符偏移)</label>
+            <input type="number" name="position" id="position" value="0" min="0">
+        </div>
+        <button type="submit" class="btn btn-primary">发表评论</button>
+    </form>
+    {% endif %}
+
+    <div class="comments-list">
+        {% for comment in comments %}
+        <div class="comment-item {% if comment.resolved %}resolved{% endif %}">
+            <div class="comment-header">
+                <span class="comment-author">{{ comment.username | default(value="未知用户") }}</span>
+                <span class="comment-time">{{ comment.created_at }}</span>
+                {% if comment.resolved %}
+                <span class="badge badge-resolved">已解决</span>
+                {% else %}
+                <span class="badge badge-unresolved">待处理</span>
+                {% if logged_in %}
+                <form method="POST" action="/comments/{{ comment.id }}/resolve" style="display:inline">
+                    <button type="submit" class="btn btn-sm btn-success">标记已解决</button>
+                </form>
+                {% endif %}
+                {% endif %}
+            </div>
+            <div class="comment-body">{{ comment.content }}</div>
+            <div class="comment-position">位置: {{ comment.position }}</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

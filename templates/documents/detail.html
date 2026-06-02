@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}{{ document.title }} - 文档协作系统{% endblock %}
+
+{% block content %}
+<div class="doc-detail">
+    <div class="doc-detail-header">
+        <h1>{{ document.title }}</h1>
+        <div class="doc-detail-meta">
+            <span class="badge badge-{{ document.status }}">{{ document.status }}</span>
+            <span class="meta-item">分类: {{ document.category }}</span>
+            <span class="meta-item">作者: {{ owner.display_name | default(value="未知") }}</span>
+            <span class="meta-item">创建: {{ document.created_at }}</span>
+            <span class="meta-item">更新: {{ document.updated_at }}</span>
+        </div>
+        <div class="doc-detail-actions">
+            {% if can_edit %}
+            <a href="/documents/{{ document.id }}/edit" class="btn btn-primary">编辑</a>
+            {% endif %}
+            {% if logged_in %}
+            <a href="/documents/{{ document.id }}/versions" class="btn btn-secondary">版本历史 ({{ version_count }})</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="doc-content">
+        {{ document.content | replace(from="\n", to="<br>") | safe }}
+    </div>
+
+    <div class="comments-section">
+        <h2>评论 ({{ comment_count }})</h2>
+
+        {% if logged_in %}
+        <form method="POST" action="/documents/{{ document.id }}/comments" class="comment-form">
+            <div class="form-group">
+                <textarea name="content" rows="3" placeholder="添加评论..." required></textarea>
+            </div>
+            <div class="form-group">
+                <label for="position">位置 (字符偏移)</label>
+                <input type="number" name="position" id="position" value="0" min="0">
+            </div>
+            <button type="submit" class="btn btn-primary">发表评论</button>
+        </form>
+        {% endif %}
+
+        <div class="comments-list">
+            {% for comment in comments %}
+            <div class="comment-item {% if comment.resolved %}resolved{% endif %}">
+                <div class="comment-header">
+                    <span class="comment-author">{{ comment.username | default(value="未知用户") }}</span>
+                    <span class="comment-time">{{ comment.created_at }}</span>
+                    {% if comment.resolved %}
+                    <span class="badge badge-resolved">已解决</span>
+                    {% else %}
+                    <span class="badge badge-unresolved">待处理</span>
+                    {% if logged_in %}
+                    <form method="POST" action="/comments/{{ comment.id }}/resolve" style="display:inline">
+                        <button type="submit" class="btn btn-sm btn-success">标记已解决</button>
+                    </form>
+                    {% endif %}
+                    {% endif %}
+                </div>
+                <div class="comment-body">
+                    {{ comment.content }}
+                </div>
+                <div class="comment-position">
+                    位置: {{ comment.position }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% if logged_in and current_user %}
+    <div class="permissions-section">
+        <h2>权限管理</h2>
+        {% if document.owner_id == current_user.id %}
+        <form method="POST" action="/documents/{{ document.id }}/permissions" class="permission-form">
+            <div class="form-group">
+                <label for="user_id">用户</label>
+                <select name="user_id" id="user_id" required>
+                    <option value="">选择用户</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="role">角色</label>
+                <select name="role" id="role" required>
+                    <option value="viewer">查看者</option>
+                    <option value="editor">编辑者</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">添加权限</button>
+        </form>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

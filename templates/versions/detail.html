@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}版本 V{{ version.version_number }} - 文档协作系统{% endblock %}
+
+{% block content %}
+<div class="version-detail">
+    <div class="page-header">
+        <h1>版本 V{{ version.version_number }} - {{ document.title | default(value="") }}</h1>
+        <a href="/documents/{{ version.document_id }}/versions" class="btn btn-secondary">返回版本列表</a>
+    </div>
+
+    <div class="version-info">
+        <div class="version-meta">
+            <span>版本号: V{{ version.version_number }}</span>
+            <span>创建者: {{ version.username | default(value="未知用户") }}</span>
+            <span>时间: {{ version.created_at }}</span>
+        </div>
+        <div class="version-summary">
+            <strong>变更说明:</strong> {{ version.change_summary }}
+        </div>
+    </div>
+
+    {% if prev_version %}
+    <div class="diff-section">
+        <h2>与上一版本 (V{{ prev_version.version_number }}) 的差异</h2>
+        <div class="diff-content">
+            {% for line in diff %}
+            <div class="diff-line {% if line starts with "-" %}diff-removed{% elif line starts with "+" %}diff-added{% endif %}">
+                {{ line }}
+            </div>
+            {% endfor %}
+            {% if diff | length == 0 %}
+            <p>两个版本内容相同，无差异</p>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="version-content-section">
+        <h2>版本内容</h2>
+        <div class="doc-content">
+            {{ version.content | replace(from="\n", to="<br>") | safe }}
+        </div>
+    </div>
+</div>
+{% endblock %}

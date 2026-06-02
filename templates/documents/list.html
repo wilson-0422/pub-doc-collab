@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}文档列表 - 文档协作系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>文档列表</h1>
+    {% if logged_in %}
+    <a href="/documents/create" class="btn btn-primary">创建新文档</a>
+    {% endif %}
+</div>
+
+<div class="search-bar">
+    <form method="GET" action="/documents" class="search-form">
+        <input type="text" name="q" placeholder="搜索文档..." value="{{ query | default(value="") }}">
+        <select name="category">
+            <option value="">全部分类</option>
+            <option value="需求文档" {% if category == "需求文档" %}selected{% endif %}>需求文档</option>
+            <option value="技术文档" {% if category == "技术文档" %}selected{% endif %}>技术文档</option>
+            <option value="会议记录" {% if category == "会议记录" %}selected{% endif %}>会议记录</option>
+            <option value="计划文档" {% if category == "计划文档" %}selected{% endif %}>计划文档</option>
+            <option value="测试文档" {% if category == "测试文档" %}selected{% endif %}>测试文档</option>
+            <option value="规范文档" {% if category == "规范文档" %}selected{% endif %}>规范文档</option>
+            <option value="general" {% if category == "general" %}selected{% endif %}>通用</option>
+        </select>
+        <button type="submit" class="btn btn-secondary">搜索</button>
+    </form>
+</div>
+
+<div class="document-list">
+    {% for doc in documents %}
+    <div class="doc-list-item">
+        <div class="doc-list-main">
+            <h3><a href="/documents/{{ doc.id }}">{{ doc.title }}</a></h3>
+            <div class="doc-list-meta">
+                <span class="badge badge-{{ doc.status }}">{{ doc.status }}</span>
+                <span class="meta-item">{{ doc.category }}</span>
+                <span class="meta-item">作者: {{ doc.owner_name }}</span>
+                <span class="meta-item">评论: {{ doc.comment_count }}</span>
+                <span class="meta-item">版本: {{ doc.version_count }}</span>
+            </div>
+        </div>
+        <div class="doc-list-time">
+            <span>{{ doc.updated_at }}</span>
+        </div>
+    </div>
+    {% endfor %}
+
+    {% if documents | length == 0 %}
+    <div class="empty-state">
+        <p>暂无文档</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

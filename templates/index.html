@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}仪表盘 - 文档协作系统{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <h1>文档协作系统</h1>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-number">{{ doc_count }}</div>
+            <div class="stat-label">文档总数</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ my_doc_count }}</div>
+            <div class="stat-label">我的文档</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ total_comments }}</div>
+            <div class="stat-label">评论总数</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ unresolved_comments }}</div>
+            <div class="stat-label">待处理评论</div>
+        </div>
+    </div>
+
+    {% if logged_in %}
+    <div class="actions-bar">
+        <a href="/documents/create" class="btn btn-primary">创建新文档</a>
+        <a href="/documents" class="btn btn-secondary">浏览所有文档</a>
+    </div>
+    {% else %}
+    <div class="actions-bar">
+        <a href="/login" class="btn btn-primary">登录</a>
+        <a href="/register" class="btn btn-secondary">注册</a>
+        <a href="/documents" class="btn btn-secondary">浏览文档</a>
+    </div>
+    {% endif %}
+
+    <h2>最近文档</h2>
+    <div class="document-grid">
+        {% for doc in documents %}
+        <div class="doc-card">
+            <div class="doc-card-header">
+                <h3><a href="/documents/{{ doc.id }}">{{ doc.title }}</a></h3>
+                <span class="badge badge-{{ doc.status }}">{{ doc.status }}</span>
+            </div>
+            <div class="doc-card-meta">
+                <span class="meta-item">作者: {{ doc.owner_name }}</span>
+                <span class="meta-item">分类: {{ doc.category }}</span>
+                <span class="meta-item">评论: {{ doc.comment_count }}</span>
+                {% if doc.unresolved_count > 0 %}
+                <span class="meta-item unresolved">待处理: {{ doc.unresolved_count }}</span>
+                {% endif %}
+            </div>
+            <div class="doc-card-footer">
+                <span class="time">更新于 {{ doc.updated_at }}</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

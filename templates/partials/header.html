@@ -1,0 +1,18 @@
+<header class="main-header">
+  <nav class="nav-container">
+    <a href="/" class="nav-brand">文档协作系统</a>
+    <div class="nav-links">
+      <a href="/documents" class="nav-link">文档列表</a>
+      {% if logged_in %}
+      <a href="/documents/create" class="nav-link">创建文档</a>
+      <span class="nav-user"
+        >{{ current_user.display_name | default(value="") }}</span
+      >
+      <a href="/logout" class="nav-link">退出</a>
+      {% else %}
+      <a href="/login" class="nav-link">登录</a>
+      <a href="/register" class="nav-link">注册</a>
+      {% endif %}
+    </div>
+  </nav>
+</header>
